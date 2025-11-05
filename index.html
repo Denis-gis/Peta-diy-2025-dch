@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeafletJS</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    html,
+    body {
+      margin: 0;
+    }
+
+    #map {
+      height: calc(100vh - 56px);
+      width: 100%;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#"><i class="fas fa-map-marked-alt"></i> Peta DIY</a>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#"><i class="fas fa-home"></i> Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#contactModal"><i class="fas fa-address-book"></i> Contact</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div id="map"></div>
+
+  <!-- Modal -->
+  <div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="contactModalLabel">Contact Information</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Nama : Denys Candra</p>
+          <p>No HP : 081212949118</p>
+          <p>Email : denyscandra13@gmail.com</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+
+
+  <script>
+    var map = L.map('map').setView([-7.8532132, 110.3686523
+
+    ], 10);
+
+    // Tile Layer Basemap
+    var osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '© OpenStreetMap contributors',
+    });
+
+    var Esri_WorldImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    });
+
+    var rupabumiindonesia = L.tileLayer('https://geoservices.big.go.id/rbi/rest/services/BASEMAP/Rupabumi_Indonesia/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Badan Informasi Geospasial'
+    });
+
+    // Menambahkan basemap ke dalam peta
+    Esri_WorldImagery.addTo(map);
+
+    // GeoJSON Point
+    var point = L.geoJSON(null, {
+      // Style
+      pointToLayer: function (feature, latlng) {
+        return L.marker(latlng, {
+          icon: L.icon({
+            iconUrl: "IMAGES/home_marker.png", // icon marker
+            iconSize: [48, 48], // ukuran icon
+            iconAnchor: [24, 48], // posisi icon terhadap titik (point)
+            popupAnchor: [0, -48], // posisi popup terhadap icon
+            tooltipAnchor: [-16, -30], // posisi tooltip terhadap icon
+          }),
+        });
+      },
+      // onEachFeature
+      onEachFeature: function (feature, layer) {
+        // variable popup content
+        var popup_content = `Nama: ${feature.properties.KAB_KOTA}<br>Koordinat: ${feature.geometry.coordinates[1]}, ${feature.geometry.coordinates[0]} <br><img src="IMAGES/${feature.properties.LOGO}" width="100" alt="alkid 360" title="html images">`;
+
+        layer.on({
+          click: function (e) {
+            point.bindPopup(popup_content);
+          },
+          mouseover: function (e) {
+            point.bindTooltip(feature.properties.KAB_KOTA, {
+              direction: "left",
+              sticky: true,
+            });
+          },
+
+        });
+      },
+
+    });
+
+    $.getJSON("DATA/titik_kabupaten_kota_diy.geojson", function (data) {
+      point.addData(data); // Menambahkan data ke dalam point variable
+      map.addLayer(point); // Menambahkan GeoJSON Point ke dalam peta
+    });
+    // GeoJSON Polyline
+    var polyline = L.geoJSON(null, {
+      // Style
+      style: function (feature) {
+        return {
+          color: "red",
+          opacity: 1,
+          weight: 4,
+        };
+      },
+      // onEachFeature
+      onEachFeature: function (feature, layer) {
+        // variable popup content
+        var popup_content = `Fungsi: ${feature.properties.KETERANGAN}<br>Panjang: ${feature.properties.PANJANG_KM} km`;
+
+        layer.on({
+          click: function (e) {
+            polyline.bindPopup(popup_content);
+          },
+          mouseover: function (e) {
+            polyline.bindTooltip(feature.properties.KETERANGAN, {
+              direction: "LEFT",
+              sticky: true,
+            });
+          },
+        });
+      },
+
+
+    });
+    $.getJSON("DATA/jalan_utama_diy.geojson", function (data) {
+      polyline.addData(data); // Menambahkan data ke dalam GeoJSON Polyline
+      map.addLayer(polyline); // Menambahkan GeoJSON Polyline ke dalam peta
+    });
+    // Definisi Symbol Categorized
+    var symbologyCategorized = { "Tinggi": "#d95f0e", "Sedang": "#fec44f", "Rendah": "#fff7bc" };
+
+
+
+    // GeoJSON Polygon
+    var polygon = L.geoJSON(null, {
+      // // Style
+      // style: function (feature) {
+      //   return {
+      //     color: "gray",
+      //     opacity: 1,
+      //     weight: 1,
+      //     fillColor: symbologyCategorized [feature.properties.klas_jml],
+      //     fillOpacity: 0.8,
+      //   };
+      // },
+
+      style: function (feature) {
+        if (feature.properties.JML_PDD <= 25000) {
+          return {
+            opacity: 1,
+            color: 'black',
+            weight: 1.0,
+            fillOpacity: 0.7,
+            fillColor: '#ffffb2'
+          }
+        }
+        if (feature.properties.JML_PDD > 25000 && feature.properties.JML_PDD <= 50000) {
+          return {
+            opacity: 1,
+            color: 'black',
+            weight: 1.0,
+            fillOpacity: 0.7,
+            fillColor: '#fd8d3c'
+          }
+        }
+        if (feature.properties.JML_PDD > 50000) {
+          return {
+            opacity: 1,
+            color: 'black',
+            weight: 1.0,
+            fillOpacity: 0.7,
+            fillColor: '#bd0026'
+          }
+        }
+      },
+
+      // onEachFeature
+      onEachFeature: function (feature, layer) {
+        // variable popup content
+        var popup_content = `Kecamatan: ${feature.properties.KECAMATAN}<br>Jumlah Penduduk: ${feature.properties.JML_PDD} jiwa`;
+
+        layer.on({
+          click: function (e) {
+            polygon.bindPopup(popup_content);
+          },
+        });
+      },
+
+
+    });
+
+    $.getJSON("DATA/penduduk_kecamatan_diy.geojson", function (data) {
+      polygon.addData(data); // Menambahkan data ke dalam GeoJSON Polygon
+      map.addLayer(polygon); // Menambahkan GeoJSON Polygon ke dalam peta
+    });
+
+
+
+
+    // Control Layer
+    var baseMaps = {
+      "OpenStreetMap": osm,
+      "Esri World Imagery": Esri_WorldImagery,
+      "Rupa Bumi Indonesia": rupabumiindonesia,
+    };
+
+    var overlayMaps = {
+      "Titik Kabupaten/Kota": point,
+      "Jalan Utama": polyline,
+      "Kecamatan": polygon
+    };
+
+    var controllayer = L.control.layers(baseMaps, overlayMaps);
+    controllayer.addTo(map);
+
+    L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
+
+  </script>
+</body>
+
+</html>

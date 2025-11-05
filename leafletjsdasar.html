@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeafletJS</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <style>
+    #map {
+      height: 400px;
+      width: 100%;
+    }
+  </style>
+
+</head>
+
+<body>
+  <h1>Peta Kapuas</h1>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    var map = L.map('map').setView([-1.9194957, 114.3402100
+    ], 13);
+
+    // Tile Layer Basemap
+    var osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '© OpenStreetMap contributors',
+    });
+
+    var Esri_WorldImagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles © Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    });
+
+    var rupabumiindonesia = L.tileLayer('https://geoservices.big.go.id/rbi/rest/services/BASEMAP/Rupabumi_Indonesia/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Badan Informasi Geospasial'
+    });
+
+    // Menambahkan basemap ke dalam peta
+    Esri_WorldImagery.addTo(map);
+
+
+    var marker1 = L.marker([-1.9194957, 114.3402100]);
+    var marker2 = L.marker([-1.9294957, 114.5402100]);
+
+    marker1.addTo(map)
+      .bindPopup("Ini Kapuas")
+      .bindTooltip("Ini tooltip Marker");
+    marker2.addTo(map)
+      .bindPopup('Ini Kapuas 2')
+      .bindTooltip("Ini tooltip Marker 2");
+
+    // Control Layer
+    var baseMaps = {
+      "OpenStreetMap": osm,
+      "Esri World Imagery": Esri_WorldImagery,
+      "Rupa Bumi Indonesia": rupabumiindonesia,
+    };
+
+    var overlayMaps = {
+      "Marker 1": marker1,
+      "Marker 2": marker2,
+    
+    };
+
+    var controllayer = L.control.layers(baseMaps, overlayMaps);
+    controllayer.addTo(map);
+
+  </script>
+</body>
+
+</html>
